@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FoodEase — Home (Animated)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand1:#f8b653;
+    --brand2:#d68f72;
+    --bg:#fff9f6;
+    --muted:#666;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+  body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:#222;min-height:100vh}
+  /* ===== Login full-screen ===== */
+  .login-screen {
+    display: flex;
+    flex-direction: column; /* stack children vertically */
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: linear-gradient(135deg, var(--brand1), var(--brand2));
+    color: white;
+    gap: 20px; /* optional: spacing between title and login card */
+    padding: 0 12px; /* optional: some side padding on small screens */
+}
+.login-title {
+    font-size: 3rem;
+    margin-bottom: 8px;
+    font-weight: 900;
+    text-align: center;
+    animation: titlePop 1s ease forwards 0.2s;
+}
+.login-subtitle {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+}
+
+  .login-card{
+    width:360px;background:rgba(255,255,255,0.98);color:#111;padding:22px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,0.2);
+    transform:translateY(0);animation:cardPop .6s ease;
+  }
+  @keyframes cardPop{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .login-card h2{margin:0 0 6px 0;font-weight:700}
+  .login-card p{margin:0 0 12px 0;color:var(--muted)}
+  .login-card input{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #eee}
+  .login-card button{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--brand1),var(--brand2));color:white;font-weight:700;cursor:pointer}
+  .ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);}
+
+  /* ===== App layout ===== */
+  .app{
+    display:none;
+    min-height:100vh;
+  }
+
+  /* header hero */
+  .hero{
+    padding:32px 18px 18px 18px;
+    text-align:center;
+    overflow:visible;
+  }
+  .title {
+    font-size:2.2rem;
+    font-weight:800;
+    margin:0;
+    color: #2d2d2d;
+    letter-spacing:0.6px;
+    transform:translateY(-10px);
+    opacity:0;
+    animation: titleIn .8s ease forwards .15s;
+    display:inline-block;
+  }
+  .title .emoji{display:inline-block;margin-right:8px}
+  @keyframes titleIn{to{transform:none;opacity:1}}
+
+  .quote {
+    margin-top:10px;color:var(--muted);font-weight:500;opacity:0;transform:translateY(6px);
+    animation: quoteIn .8s ease forwards .4s;
+  }
+  @keyframes quoteIn{to{opacity:1;transform:none}}
+
+  /* nav under quote */
+  nav.main-nav{
+    margin:18px auto 8px auto;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+    transform:translateY(6px);opacity:0;animation:navIn .6s ease forwards .7s;
+  }
+  @keyframes navIn{to{transform:none;opacity:1}}
+  nav.main-nav button{
+    background:#fff;padding:10px 14px;border-radius:999px;border:none;box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    cursor:pointer;font-weight:600;color:var(--brand1);transition:transform .18s ease, box-shadow .18s ease;
+  }
+  nav.main-nav button:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,0.12)}
+  nav.main-nav .active{background:linear-gradient(90deg,var(--brand1),var(--brand2));color:white;box-shadow:0 12px 30px rgba(255,90,90,0.16)}
+
+  /* search */
+  .search-wrap{display:flex;justify-content:center;padding:14px 18px}
+  .search{
+    width:920px;max-width:98%;display:flex;gap:8px;background:white;padding:10px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,0.06);
+    align-items:center;
+  }
+  .search input{flex:1;border:none;outline:none;padding:8px 12px;font-size:1rem;border-radius:999px}
+  .search button{background:linear-gradient(90deg,var(--brand1),var(--brand2));border:none;color:white;padding:8px 14px;border-radius:999px;cursor:pointer}
+
+  /* restaurants grid */
+  .grid{
+    max-width:1100px;margin:20px auto;padding:0 18px 60px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;
+  }
+  .card{
+    background:white;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(15,15,15,0.04);cursor:pointer;transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(15,15,15,0.08)}
+  .card img{width:100%;height:150px;object-fit:cover;display:block}
+  .card .info{padding:12px}
+  .card .info h4{margin:0 0 6px 0}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem}
+
+  /* menu overlay */
+  .overlay{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:120}
+  .menu-panel{width:100%;max-width:980px;height:80vh;background:white;border-radius:12px;overflow:auto;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,0.3);transform:translateY(20px);animation:panelIn .35s ease forwards}
+  @keyframes panelIn{to{transform:none}}
+  .menu-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .menu-item{border-radius:10px;border:1px solid #f2f2f2;overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:transform .14s}
+  .menu-item img{width:100%;height:140px;object-fit:cover}
+  .mi-body{padding:10px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .price{font-weight:800;color:var(--brand1)}
+
+  /* add-to-cart animation bubble */
+  .add-anim{
+    position:fixed;z-index:150;pointer-events:none;animation:flyToCart 850ms cubic-bezier(.2,.9,.2,1);
+  }
+  @keyframes flyToCart{
+    from{transform:translateY(0) scale(1);opacity:1}
+    to{transform:translateY(-600px) translateX(420px) scale(.1);opacity:0}
+  }
+
+  /* responsive tweaks */
+  @media(max-width:720px){
+    .title{font-size:1.6rem}
+    .menu-panel{height:88vh}
+  }
+
+  /* subtle footer */
+  footer{max-width:1100px;margin:18px auto;color:var(--muted);font-size:.9rem;padding:6px 18px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <!-- Title / Hero -->
+  <div class="login-hero">
+    <h1 class="login-title">🍴 <strong>FoodEase</strong></h1>
+    <p class="login-subtitle">Eat Smart — Plan Better</p>
+  </div>
+
+  <!-- Login card -->
+  <div class="login-card" role="dialog" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">Login to FoodEase</h2>
+    <p class="muted">Enter your name and email to continue</p>
+    <input id="loginName" type="text" placeholder="Your name" />
+    <input id="loginEmail" type="email" placeholder="you@example.com" />
+    <input id="loginPass" type="password" placeholder="Password (min 4 chars)" />
+    <button id="loginBtn">Login</button>
+    <button class="ghost" id="demoBtn">Use Demo</button>
+  </div>
+</div>
+
+
+<!-- APP -->
+<div id="app" class="app">
+
+  <!-- HERO: title + quote -->
+  <div class="hero">
+    <div class="title"><span class="emoji">🍽️</span>FoodEase</div>
+    <div class="quote">"<span id="dynamicQuote">Eat Smart, Plan Better.</span>"</div>
+
+    <!-- nav below quote -->
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="home">Home</button>
+      <button class="nav-btn" data-tab="menuAll">Menu</button>
+      <button class="nav-btn" data-tab="orderTrack">Order Tracking</button>
+      <button class="nav-btn" data-tab="todo">To-Do List</button>
+      <button class="nav-btn" data-tab="chat">Chat Assistant</button>
+      <button class="nav-btn" data-tab="feedback">Feedback</button>
+      <button class="nav-btn" id="logoutBtn">Logout</button>
+    </nav>
+
+    <!-- search -->
+    <div class="search-wrap">
+      <div class="search">
+        <input id="searchInput" placeholder="Search restaurants or cuisines (e.g., pizza, sushi)..." />
+        <button id="searchBtn">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restaurants Grid -->
+  <main class="grid" id="restaurantsGrid" aria-live="polite">
+    <!-- restaurant cards injected here by JS -->
+  </main>
+
+  <footer>FoodEase • Demo UI • Images from Unsplash</footer>
+</div>
+
+<!-- MENU OVERLAY (opens when clicking restaurant) -->
+<div id="menuOverlay" class="overlay" aria-hidden="true">
+  <div class="menu-panel" role="dialog" aria-modal="true">
+    <div class="menu-header">
+      <div>
+        <h2 id="menuTitle" style="margin:0">Menu</h2>
+        <div id="menuSub" class="small muted">Restaurant details</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="small muted" id="menuCartCount">Cart: 0</div>
+        <button id="closeMenu" class="ghost">Close</button>
+      </div>
+    </div>
+
+    <div id="menuGrid" class="menu-grid">
+      <!-- menu items injected here -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== Data ========== */
+/* 8 restaurants with Unsplash images; each has 10 menu items (images) */
+const RESTAURANTS = [
+  { id:'r1', name:'Pizza Palace', rating:4.6, time:'30-40 min', img:'pizza.jpg'},
+  { id:'r2', name:'Burger Barn', rating:4.5, time:'25-35 min', img:'burger.jpg' },
+  { id:'r3', name:'Sushi Central', rating:4.8, time:'35-45 min', img:'sushi.jpg' },
+  { id:'r4', name:'Green Bowl', rating:4.4, time:'20-30 min', img:'salad.jpg' },
+  { id:'r5', name:'Taco Town', rating:4.3, time:'20-30 min', img:'taco.jpg' },
+  { id:'r6', name:'Pasta Point', rating:4.5, time:'25-35 min', img:'pasta.jpg' },
+  { id:'r7', name:'Wrap & Roll', rating:4.1, time:'20-30 min', img:'wrap.jpg' },
+  { id:'r8', name:'Dessert Den', rating:4.7, time:'15-25 min', img:'dessert.jpg' }
+];
+
+/* a helper to generate menu items for a restaurant (10 items) */
+function generateMenuFor(rid){
+  return RESTAURANT_MENUS[rid] || [];
+}
+const RESTAURANT_MENUS = {
+  'r1': [ // Pizza Palace
+    { name:'Classic Margherita', price:199, img:'classic.jpg' },
+    { name:'Spicy Pepperoni', price:249, img:'spicy.jpg' },
+    { name:'Veggie Delight', price:229, img:'veggie.jpg' },
+    { name:'BBQ Chicken Pizza', price:269, img:'bbq.jpg' },
+    { name:'Cheese Burst', price:299, img:'burst.jpg' },
+    { name:'Tomato Basil Pizza', price:219, img:'tomato.jpg' }
+  ],
+  'r2': [ // Burger Barn
+    { name:'Cheese Burger', price:149, img:'cb.jpg' },
+    { name:'Veggie Burger', price:129, img:'vb.jpg' },
+    { name:'Bacon Burger', price:199, img:'bb.jpg' },
+    { name:'Chicken Burger', price:179, img:'chb.jpg' },
+    { name:'Fries Combo', price:99, img:'fb.jpg' },
+    { name:'Cheese Fries', price:119, img:'cheeseb.jpg' }
+  ],
+  'r3': [ // Sushi Central
+    { name:'Salmon Nigiri', price:299, img:'salmon.jpg' },
+    { name:'California Roll', price:249, img:'cs.jpg' },
+    { name:'Tuna Roll', price:269, img:'tuna.jpg' },
+    { name:'Eel Roll', price:299, img:'eel.jpg' },
+    { name:'Avocado Roll', price:199, img:'ava.jpg' },
+    { name:'Seaweed Salad', price:129, img:'ss.jpg' }
+  ],
+  'r4': [ // Green Bowl
+    { name:'Caesar Salad', price:149, img:'caesar.jpg' },
+    { name:'Quinoa Bowl', price:179, img:'qs.jpg' },
+    { name:'Kale Salad', price:159, img:'kale.jpg' },
+    { name:'Avocado Bowl', price:199, img:'ava bowl.jpg' },
+    { name:'Greek Salad', price:179, img:'greek.jpg' },
+    { name:'Smoothie Bowl', price:149, img:'ss.jpg' }
+  ],
+  'r5': [ // Taco Town
+    { name:'Chicken Taco', price:149, img:'ct.jpg' },
+    { name:'Beef Taco', price:159, img:'bt.jpg' },
+    { name:'Veggie Taco', price:129, img:'vt.jpg' },
+    { name:'Taco Combo', price:199, img:'tt.jpg' },
+    { name:'Burrito', price:179, img:'burrito.jpg' },
+    { name:'Salsa Chips', price:79, img:'st.jpg' }
+  ],
+  'r6': [ // Pasta Point
+    { name:'Alfredo Pasta', price:199, img:'ap.jpg' },
+    { name:'Penne Arrabiata', price:179, img:'pp.jpg' },
+    { name:'Spaghetti Bolognese', price:219, img:'sp.jpg' },
+    { name:'Mac & Cheese', price:199, img:'mp.jpg' },
+    { name:'Pesto Pasta', price:189, img:'pesto.jpg' },
+    { name:'Lasagna', price:229, img:'lp.jpg' }
+  ],
+  'r7': [ // Wrap & Roll
+    { name:'Chicken Wrap', price:149, img:'cw.jpg' },
+    { name:'Falafel Wrap', price:149, img:'fw.jpg' },
+    { name:'Grilled Paneer Wrap', price:159, img:'gw.jpg' },
+    { name:'Caesar Wrap', price:169, img:'sw.jpg' },
+    { name:'Hummus Wrap', price:139, img:'hw.jpg' },
+    { name:'Greek Wrap', price:159, img:'greekw.jpg' }
+  ],
+  'r8': [ // Dessert Den
+    { name:'Chocolate Cake', price:199, img:'cc.jpg' },
+    { name:'Brownie', price:149, img:'b.jpg' },
+    { name:'Cheesecake', price:219, img:'ccake.jpg' },
+    { name:'Ice Cream Sundae', price:129, img:'ics.jpg' },
+    { name:'Cupcake', price:99, img:'cup.jpg' },
+    { name:'Chocolate Mousse', price:179, img:'cm.jpg' }
+  ]
+};
+
+
+/* ========== App state ========== */
+let CART = [];
+let CURRENT_REST = null;
+let ORDER_HISTORY = []; // store all placed orders
+
+
+/* ========== DOM refs ========== */
+const loginScreen = document.getElementById('loginScreen');
+const app = document.getElementById('app');
+const loginBtn = document.getElementById('loginBtn');
+const demoBtn = document.getElementById('demoBtn');
+const mainNav = document.querySelectorAll('nav.main-nav .nav-btn');
+const restaurantsGrid = document.getElementById('restaurantsGrid');
+const menuOverlay = document.getElementById('menuOverlay');
+const menuGrid = document.getElementById('menuGrid');
+const menuTitle = document.getElementById('menuTitle');
+const menuSub = document.getElementById('menuSub');
+const closeMenu = document.getElementById('closeMenu');
+const menuCartCount = document.getElementById('menuCartCount');
+const searchBtn = document.getElementById('searchBtn');
+const searchInput = document.getElementById('searchInput');
+
+/* ========== Animations: dynamic quote rotation ========== */
+const QUOTES = [
+  "Eat Smart — Plan Better.",
+  "Good food lifts the mood.",
+  "Order fresh. Eat happy.",
+  "Savor the flavour, share the joy."
+];
+let qidx = 0;
+setInterval(()=>{
+  qidx = (qidx+1) % QUOTES.length;
+  const el = document.getElementById('dynamicQuote');
+  el.style.opacity = 0;
+  setTimeout(()=>{ el.innerText = QUOTES[qidx]; el.style.opacity = 1; }, 250);
+}, 6000);
+
+/* ========== Login handling ========== */
+demoBtn.addEventListener('click', ()=>{
+  document.getElementById('loginName').value = 'Maithili';
+  document.getElementById('loginEmail').value = 'maithili@example.com';
+  document.getElementById('loginPass').value = 'demo123';
+});
+
+loginBtn.addEventListener('click', ()=>{
+  const name = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!name || !email || pass.length < 4){
+    alert('Please enter valid name, email and password (min 4 chars).');
+    return;
+  }
+  // simple animation then show app
+  loginScreen.style.transition = 'opacity .6s ease, transform .6s ease';
+  loginScreen.style.opacity = 0;
+  loginScreen.style.transform = 'scale(.98) translateY(-20px)';
+  setTimeout(()=>{ loginScreen.style.display = 'none'; app.style.display = 'block'; }, 600);
+  renderRestaurants(RESTAURANTS);
+});
+
+/* ========== Render restaurants (8 cards) ========== */
+function renderRestaurants(list){
+  restaurantsGrid.innerHTML = '';
+  list.forEach(r=>{
+    const div = document.createElement('article');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${r.img}" alt="${r.name}">
+      <div class="info">
+        <h4>${r.name}</h4>
+        <div class="meta"><div>⭐ ${r.rating} · ${r.time}</div><div style="font-weight:700;color:var(--brand1)">Open</div></div>
+        <p style="margin-top:8px;color:var(--muted);font-size:.92rem">Click to view menu & add items to cart</p>
+      </div>
+    `;
+    div.addEventListener('click', ()=> openRestaurant(r));
+    restaurantsGrid.appendChild(div);
+  });
+}
+
+/* ========== Open restaurant (menu overlay) ========== */
+function openRestaurant(r){
+  CURRENT_REST = r;
+  menuTitle.innerText = r.name + ' — Menu';
+  menuSub.innerText = `Rating: ${r.rating} · ${r.time} · Fresh & Tasty`;
+  // fill menuGrid with 10 items
+  const menu = generateMenuFor(r.id);
+  menuGrid.innerHTML = '';
+  menu.forEach(item=>{
+    const itemEl = document.createElement('div');
+    itemEl.className = 'menu-item';
+    itemEl.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <div class="mi-body">
+        <div>
+          <div style="font-weight:700">${item.name}</div>
+          <div style="color:var(--muted);font-size:.9rem;margin-top:6px">Served by ${r.name}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div class="price">₹${item.price}</div>
+          <div>
+            <button onclick="addToCartAnimated('${item.id}','${escapeQuotes(item.name)}',${item.price},'${item.img}')">Add to cart</button>
+          </div>
+        </div>
+      </div>
+    `;
+    menuGrid.appendChild(itemEl);
+  });
+  menuCartCount.innerText = `Cart: ${CART.length}`;
+  menuCartCount.innerText = `Cart: ${CART.length}`;
+
+// Add Place Order button below cart
+let placeBtn = document.getElementById('placeOrderBtn');
+if(!placeBtn){
+  placeBtn = document.createElement('button');
+  placeBtn.id = 'placeOrderBtn';
+  placeBtn.innerText = 'Place Order';
+  placeBtn.style.padding = '6px 12px';
+  placeBtn.style.border = 'none';
+  placeBtn.style.borderRadius = '8px';
+  placeBtn.style.background = 'linear-gradient(90deg,var(--brand1),var(--brand2))';
+  placeBtn.style.color = 'white';
+  placeBtn.style.fontWeight = '700';
+  placeBtn.style.cursor = 'pointer';
+  placeBtn.style.marginTop = '4px';
+  placeBtn.onclick = placeOrder;
+
+  // append below cart count
+  menuCartCount.parentElement.appendChild(placeBtn);
+}
+function placeOrder(){
+  if(CART.length === 0){
+    toast('Your cart is empty!');
+    return;
+  }
+
+  const orderSummary = CART.map(i=>`${i.name} - ₹${i.price}`).join('\n');
+  const total = CART.reduce((sum,i)=>sum+i.price,0);
+
+  if(confirm(`Confirm your order:\n\n${orderSummary}\n\nTotal: ₹${total}\n\nPlace Order?`)){
+    toast('Order placed successfully! 🎉');
+
+    // Save ordered items to order history
+    ORDER_HISTORY.push(...CART);
+
+    CART = [];
+    menuCartCount.innerText = `Cart: 0`;
+
+    // Trigger order tracking after placing order
+    document.querySelector('nav.main-nav button[data-tab="orderTrack"]').click();
+
+    setTimeout(()=>{ 
+      menuOverlay.style.display = 'none'; 
+      menuOverlay.setAttribute('aria-hidden','true'); 
+    }, 1200);
+  }
+}
+
+
+  menuOverlay.style.display = 'flex';
+  menuOverlay.setAttribute('aria-hidden','false');
+}
+
+
+/* helper to escape quotes when injecting into onclick args */
+function escapeQuotes(s){
+  return s.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+closeMenu.addEventListener('click', ()=>{ menuOverlay.style.display = 'none'; menuOverlay.setAttribute('aria-hidden','true'); });
+
+/* ========== Add to cart with small flying animation ========== */
+function addToCartAnimated(id,name,price,img){
+  // push to cart
+  CART.push({id,name,price,img});
+  menuCartCount.innerText = `Cart: ${CART.length}`;
+
+  // create flying image element
+  const imgEl = document.createElement('img');
+  imgEl.src = img;
+  imgEl.style.width = '60px';
+  imgEl.style.height = '60px';
+  imgEl.style.objectFit = 'cover';
+  imgEl.style.borderRadius = '8px';
+  imgEl.className = 'add-anim';
+  document.body.appendChild(imgEl);
+  // position at mouse? instead use center of clicked button area — approximate center of screen
+  const rectStart = document.querySelector('.menu-panel').getBoundingClientRect();
+  imgEl.style.left = (rectStart.left + rectStart.width/2) + 'px';
+  imgEl.style.top = (rectStart.top + 200) + 'px';
+
+  // remove after animation
+  setTimeout(()=>{ try{ imgEl.remove(); }catch(e){} }, 900);
+
+  // simple small popup confirmation
+  toast(`${name} added to cart`);
+}
+
+/* toast helper */
+function toast(msg){
+  const t = document.createElement('div');
+  t.style.position='fixed';t.style.right='20px';t.style.bottom='20px';t.style.background='rgba(0,0,0,0.75)';
+  t.style.color='white';t.style.padding='10px 14px';t.style.borderRadius='8px';t.style.zIndex=9999;
+  t.style.fontWeight=700; t.innerText = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s'; t.style.opacity=0; setTimeout(()=>t.remove(),350); },1500);
+}
+
+/* ========== Search behavior: filter restaurants or menu items by query ========== */
+searchBtn.addEventListener('click', ()=>{
+  const q = (searchInput.value || '').trim().toLowerCase();
+  if(!q){ renderRestaurants(RESTAURANTS); return; }
+
+  // Search restaurants by name
+  const matchedRests = RESTAURANTS.filter(r => r.name.toLowerCase().includes(q));
+  if(matchedRests.length){
+    renderRestaurants(matchedRests);
+    return;
+  }
+
+  // Search menu items across all restaurants
+  const foundItems = [];
+  RESTAURANTS.forEach(r=>{
+    const menu = generateMenuFor(r.id);
+    menu.forEach(it=>{
+      if(it.name.toLowerCase().includes(q)) foundItems.push({rest:r, item:it});
+    });
+  });
+
+  if(foundItems.length){
+    menuTitle.innerText = `Search results for "${q}"`;
+    menuSub.innerText = `Found ${foundItems.length} items`;
+    menuGrid.innerHTML = '';
+    foundItems.forEach(f=>{
+      const item = f.item;
+      const el = document.createElement('div');
+      el.className = 'menu-item';
+      el.innerHTML = `
+        <img src="${item.img}" alt="">
+        <div class="mi-body">
+          <div>
+            <div style="font-weight:700">${item.name}</div>
+            <div style="color:var(--muted);font-size:.9rem;margin-top:6px">From ${f.rest.name}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="price">₹${item.price}</div>
+            <div><button onclick="addToCartAnimated('${item.id}','${escapeQuotes(item.name)}',${item.price},'${item.img}')">Add to cart</button></div>
+          </div>
+        </div>`;
+      menuGrid.appendChild(el);
+    });
+    menuCartCount.innerText = `Cart: ${CART.length}`;
+    menuOverlay.style.display = 'flex';
+    menuOverlay.setAttribute('aria-hidden','false');
+    return;
+  }
+
+  alert(`No results found for "${q}"`);
+});
+
+/* ========== Simple nav handling (highlight active) ========== */
+document.querySelectorAll('nav.main-nav button').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    document.querySelectorAll('nav.main-nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.getAttribute('data-tab');
+    if(tab === 'home'){ window.scrollTo({top:0,behavior:'smooth'}); }
+    else if(tab === 'menuAll'){ // open menu overlay (all menu items compiled)
+      menuTitle.innerText = 'All Menus';
+      menuSub.innerText = 'Select items from all restaurants';
+      menuGrid.innerHTML = '';
+      // gather menus from all restaurants and list first 20 items
+      RESTAURANTS.forEach(r=>{
+        const menu = generateMenuFor(r.id);
+        menu.forEach(it => {
+          const el = document.createElement('div'); el.className='menu-item';
+          el.innerHTML = `<img src="${it.img}" alt=""><div class="mi-body"><div><div style="font-weight:700">${it.name}</div><div style="color:var(--muted);font-size:.9rem;margin-top:6px">From ${r.name}</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div class="price">₹${it.price}</div><div><button onclick="addToCartAnimated('${it.id}','${escapeQuotes(it.name)}',${it.price},'${it.img}')">Add to cart</button></div></div></div>`;
+          menuGrid.appendChild(el);
+        });
+      });
+      menuCartCount.innerText = `Cart: ${CART.length}`;
+      menuOverlay.style.display = 'flex';
+      menuOverlay.setAttribute('aria-hidden','false');
+    } else if(tab === 'orderTrack'){
+  menuTitle.innerText = 'Order Tracking';
+  menuSub.innerText = 'Follow your order progress';
+  menuGrid.innerHTML = '';
+
+  const statuses = [
+    'Order Placed',
+    'Preparing',
+    'Cooking',
+    'Packaging',
+    'Out for Delivery',
+  ];
+
+  statuses.forEach((s,i)=>{
+    const el = document.createElement('div');
+    el.className = 'menu-item';
+    el.style.display = 'flex';
+    el.style.alignItems = 'center';
+    el.style.gap = '12px';
+    el.style.padding = '12px';
+    el.style.border = '1px solid #f2f2f2';
+    el.style.borderRadius = '10px';
+    el.style.background = 'linear-gradient(90deg, #fff, #fff)';
+    el.style.transition = 'all .5s ease';
+
+    el.innerHTML = `
+      <div class="status-circle" style="width:28px;height:28px;border-radius:50%;border:2px solid var(--brand1);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--brand1);transition:all .5s">✓</div>
+      <div style="flex:1">
+        <strong>${s}</strong>
+        <div style="font-size:.9rem;color:var(--muted);margin-top:2px">${i===0? 'Your order is confirmed':''}</div>
+        <div class="status-bar" style="height:6px;background:#eee;margin-top:6px;border-radius:4px;overflow:hidden">
+          <div style="width:0%;height:100%;background:linear-gradient(180deg,var(--brand1),var(--brand2));transition:width 1s ease;"></div>
+        </div>
+      </div>
+    `;
+    menuGrid.appendChild(el);
+  });
+
+  menuCartCount.innerText = `—`;
+  menuOverlay.style.display = 'flex';
+  menuOverlay.setAttribute('aria-hidden','false');
+
+  // Animate each step sequentially
+  const items = Array.from(menuGrid.querySelectorAll('.menu-item'));
+  items.forEach((item, idx)=>{
+    const circle = item.querySelector('.status-circle');
+    const bar = item.querySelector('.status-bar > div');
+    setTimeout(()=>{
+      circle.style.background = 'linear-gradient(90deg,var(--brand1),var(--brand2))';
+      circle.style.color = '#fff';
+      bar.style.width = '100%';
+    }, idx * 1000);
+  });
+
+
+      // animate highlight sequentially
+      const cards = () => Array.from(menuGrid.querySelectorAll('.menu-item'));
+      cards().forEach(c=>c.style.boxShadow='none');
+      let idx = 0;
+      const seq = setInterval(()=>{
+        const nodes = cards();
+        nodes.forEach(n=>n.style.transform='scale(1)');
+        if(nodes[idx]){ nodes[idx].style.transform='scale(1.02)'; nodes[idx].style.boxShadow='0 12px 32px rgba(0,0,0,0.12)'; }
+        idx++;
+        if(idx >= nodes.length){ clearInterval(seq); }
+      },1100);
+    } else if(tab === 'todo'){
+  menuTitle.innerText = 'To-Do — Meal Planner';
+  menuSub.innerText = 'Add and manage your meal plans';
+  menuGrid.innerHTML = `
+    <div style="padding:12px">
+      <input id="miniTodoInput" placeholder="Add a meal plan..." 
+             style="width:70%;padding:8px;border-radius:8px;border:1px solid #eee">
+      <button style="margin-left:8px;padding:8px;border-radius:8px;
+             background:linear-gradient(90deg,var(--brand1),var(--brand2));
+             color:#fff;border:none" onclick="miniAddTodo()">Add</button>
+      <div id="miniTodoList" style="margin-top:12px"></div>
+    </div>`;
+  menuCartCount.innerText = `—`;
+  menuOverlay.style.display = 'flex';
+  menuOverlay.setAttribute('aria-hidden','false');
+  renderMiniTodos();
+  } else if(tab === 'chat'){
+      menuTitle.innerText = 'Chat Assistant — Ask about food';
+      menuSub.innerText = 'Type a question (e.g., recommend pizza)';
+      menuGrid.innerHTML = `<div style="padding:12px"><input id="chatInput" placeholder="Ask: e.g., best pizza near me" style="width:75%;padding:10px;border-radius:8px;border:1px solid #eee"><button style="margin-left:8px;padding:10px;border-radius:8px;background:linear-gradient(90deg,var(--brand1),var(--brand2));color:#fff;border:none" onclick="chatAsk()">Ask</button><div id="chatLog" style="margin-top:12px;max-height:340px;overflow:auto"></div></div>`;
+      menuCartCount.innerText = `—`;
+      menuOverlay.style.display = 'flex';
+      menuOverlay.setAttribute('aria-hidden','false');
+    } else if(tab === 'feedback'){
+  menuTitle.innerText = 'Feedback';
+  menuSub.innerText = 'Rate your past orders';
+  menuGrid.innerHTML = '';
+
+  if(ORDER_HISTORY.length === 0){
+    menuGrid.innerHTML = '<p style="padding:12px;color:var(--muted)">No orders placed yet. Place an order to give feedback.</p>';
+  } else {
+    ORDER_HISTORY.forEach((it, idx)=>{
+      const el = document.createElement('div'); 
+      el.className='menu-item';
+      el.innerHTML = `
+        <img src="${it.img}" alt="">
+        <div class="mi-body">
+          <div style="font-weight:700">${it.name}</div>
+          <div style="color:var(--muted);margin-top:6px">From your previous order</div>
+          <div style="margin-top:8px" class="star-rating" id="starRating${idx}">
+            ${[1,2,3,4,5].map(n=>`<span class="star" data-star="${n}" style="font-size:20px;cursor:pointer;color:#ccc;transition:transform 0.2s">&#9733;</span>`).join('')}
+          </div>
+        </div>`;
+      menuGrid.appendChild(el);
+
+      // Attach click events for stars
+      const stars = el.querySelectorAll('.star');
+      stars.forEach(s=>{
+        s.addEventListener('click', ()=>{
+          const rating = parseInt(s.getAttribute('data-star'));
+          // Animate stars
+          stars.forEach((st, i)=>{
+            if(i < rating){
+              st.style.color = 'gold';
+              st.style.transform = 'scale(1.3)';
+              setTimeout(()=> st.style.transform='scale(1)',150);
+            } else {
+              st.style.color = '#ccc';
+            }
+          });
+          toast(`You rated "${it.name}" ${rating}⭐`);
+        });
+      });
+    });
+  }
+
+  menuCartCount.innerText = `—`;
+  menuOverlay.style.display = 'flex';
+  menuOverlay.setAttribute('aria-hidden','false');
+}
+
+ else if(tab === 'logout'){
+      // logout handled separately via logout button
+    }
+  });
+});
+
+/* ========== Mini To-Do List helpers ========== */
+function miniAddTodo(){
+  const v = document.getElementById('miniTodoInput').value.trim();
+  if(!v) return;
+  const arr = JSON.parse(localStorage.getItem('fe_todos')||'[]');
+  arr.push({id:'t'+Date.now(),text:v,done:false});
+  localStorage.setItem('fe_todos', JSON.stringify(arr));
+  renderMiniTodos();
+  document.getElementById('miniTodoInput').value = '';
+}
+function renderMiniTodos(){
+  const root = document.getElementById('miniTodoList');
+  if(!root) return;
+  const arr = JSON.parse(localStorage.getItem('fe_todos')||'[]');
+  root.innerHTML = '';
+  arr.forEach(t=>{
+    const d = document.createElement('div');
+    d.style.display='flex'; d.style.justifyContent='space-between';
+    d.style.alignItems='center'; d.style.margin='6px 0';
+    d.innerHTML = `
+      <div style="text-decoration:${t.done?'line-through':'none'}">${t.text}</div>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" onclick="toggleMini('${t.id}')">${t.done? 'Undo':'Done'}</button>
+        <button class="ghost" onclick="delMini('${t.id}')">Delete</button>
+      </div>`;
+    root.appendChild(d);
+  });
+}
+function toggleMini(id){
+  const arr = JSON.parse(localStorage.getItem('fe_todos')||'[]');
+  arr.forEach(a=>{ if(a.id===id) a.done=!a.done; });
+  localStorage.setItem('fe_todos', JSON.stringify(arr));
+  renderMiniTodos();
+}
+function delMini(id){
+  let arr = JSON.parse(localStorage.getItem('fe_todos')||'[]');
+  arr = arr.filter(a=>a.id!==id);
+  localStorage.setItem('fe_todos', JSON.stringify(arr));
+  renderMiniTodos();
+}
+
+/* ========== Chat assistant (rule-based) ========== */
+function chatAsk(){
+  const q = (document.getElementById('chatInput').value || '').toLowerCase();
+  const log = document.getElementById('chatLog');
+  if(!q) return;
+  const userDiv = document.createElement('div'); userDiv.style.margin='8px 0'; userDiv.innerHTML = `<strong>You:</strong> ${q}`;
+  log.appendChild(userDiv);
+  // simple rules
+  let ans = "Sorry, I didn't understand. Try: recommend pizza / best burgers / delivery time";
+  if(q.includes('pizza')) ans = "Try 'Pizza Palace' — great Margherita & Pepperoni. Average delivery 30-40 min.";
+  else if(q.includes('burger')) ans = "Burger Barn has tasty cheese burgers. Fries + burger combo is popular.";
+  else if(q.includes('sushi')) ans = "Sushi Central offers fresh salmon nigiri and california rolls.";
+  else if(q.includes('recommend') || q.includes('suggest')) ans = "I recommend Pizza Palace for pizza, Burger Barn for burgers, and Dessert Den for desserts.";
+  else if(q.includes('time') || q.includes('delivery')) ans = "Typical delivery times are 15-45 minutes depending on the restaurant.";
+  const botDiv = document.createElement('div'); botDiv.style.margin='6px 0'; botDiv.style.color='var(--muted)'; botDiv.innerHTML = `<strong>FoodEase:</strong> ${ans}`;
+  setTimeout(()=>{ log.appendChild(botDiv); log.scrollTop = log.scrollHeight; }, 450);
+  document.getElementById('chatInput').value = '';
+}
+
+/* ========== Utility: escape quotes used earlier ========== */
+function escapeQuotes(s){ return s.replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+/* ========== Logout button ========== */
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  // fade out app and show login again
+  app.style.transition = 'opacity .6s ease, transform .6s ease';
+  app.style.opacity = 0;
+  app.style.transform = 'translateY(-20px) scale(.98)';
+  setTimeout(()=>{ app.style.display = 'none'; loginScreen.style.display = 'flex'; loginScreen.style.opacity = 1; loginScreen.style.transform = 'none'; loginScreen.style.transition='opacity .4s'; }, 600);
+});
+
+/* ========== Initialize ========= */
+window.addEventListener('load', ()=>{ renderRestaurants(RESTAURANTS); });
+
+</script>
+</body>
+</html>
